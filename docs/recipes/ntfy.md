@@ -20,8 +20,12 @@ One run on a Linux x86_64 host (kernel 4.4) with Docker 24.0.2 and Compose v2.20
 | Users, topic access and tokens from the fragment | Applied: each account can do exactly what its `auth-access` line grants, and a wrong password gets 401 |
 | ntfy started with an empty state folder (no `auth.db`) | ntfy creates the database with every user and token from the fragment |
 | A copy of `auth.db` taken with `sqlite3 .backup`, restored into a throwaway container | Same users and tokens; `PRAGMA integrity_check` returns `ok` |
+| The entrypoint started with an empty secrets mount (no fragment yet) | `cat` fails and the container exits with status 1 before ntfy starts |
 
-**Not tested:** changing a value with a HUP alone. ntfy reads its config only at start, so restart ntfy after the sidecar has rewritten the fragment (see [Change a value](#change-a-value)).
+**Not tested:**
+
+- The steps in [Change a value](#change-a-value), and a HUP alone. ntfy reads its config only at start, so the steps restart it after the sidecar has rewritten the fragment.
+- Docker's restart policy bringing ntfy up once the fragment appears after a reboot. Only the exit itself was tested.
 
 ## How it fits together
 
@@ -29,7 +33,7 @@ One run on a Linux x86_64 host (kernel 4.4) with Docker 24.0.2 and Compose v2.20
 - **`auth-access` stays in the plain `server.yml`.** Topic permissions name users and topics but are not secret, and they're easier to review when visible.
 - **The entrypoint** joins `server.yml`, a newline, and the fragment into a file in a private tmpfs, then `exec`s `ntfy serve --config` on it.
   - If the fragment is missing (the sidecar hasn't written it yet after a reboot), `cat` fails and the container exits.
-  - Docker's restart policy then starts it again.
+  - With `restart: unless-stopped`, Docker then starts it again (the exit was tested; the restart was not).
 - **The sidecar runs as root with only `CHOWN` and `FOWNER`,** as in the [authentik recipe](authentik.md), so it can give the file to ntfy's uid. `age.key` is owned by `0:0` with mode `0400`.
 - **ntfy's uid:**
   - The ntfy image runs as root unless `user:` is set.
@@ -173,4 +177,4 @@ The live `auth.db` holds the bcrypt hashes and the tokens themselves, so treat b
 
 ## Reboots
 
-As with the other recipes, Docker restarts containers after a reboot without waiting for `depends_on`. ntfy exits until the fragment exists, and its restart policy brings it up once it does. See [reboot ordering](../reboot-ordering.md).
+As with the other recipes, Docker restarts containers after a reboot without waiting for `depends_on`. ntfy exits until the fragment exists (tested), and its restart policy should bring it up once it does (not tested here). See [reboot ordering](../reboot-ordering.md).
