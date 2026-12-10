@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Recipe for ntfy, with users and access tokens written as a config fragment that an entrypoint appends to a private copy of `server.yml`.
 - Recipe for running gluetun with its WireGuard config file from sops-sidecar.
 - README note on values that contain `$`: Compose needs `$$` in `.env`, and the SOPS file holds the single `$`.
 - Boot script for several stacks and for services behind a VPN container, and a section in the reboot-ordering doc on services that share another container's network.

@@ -244,6 +244,7 @@ Exit codes: `0` success (`health`: ready), `1` failure (config, inputs, decrypt,
 - [Recipe: authentik with its secrets from sops-sidecar](docs/recipes/authentik.md)
 - [Recipe: poznote with its OIDC credentials from sops-sidecar](docs/recipes/poznote.md)
 - [Recipe: apps that read secrets only from environment variables](docs/recipes/env-wrapper.md)
+- [Recipe: ntfy with its users and access tokens from sops-sidecar](docs/recipes/ntfy.md)
 - [Architecture](ARCHITECTURE.md) and [decisions](DECISIONS.md)
 - [Contributing](CONTRIBUTING.md) and [changelog](CHANGELOG.md)
 
