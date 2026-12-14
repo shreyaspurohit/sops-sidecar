@@ -217,7 +217,7 @@ jobs:
             version: v2.20.0
           - role: latest
             # renovate: datasource=github-releases depName=docker/compose
-            version: v5.7.0
+            version: v5.8.1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: ${{ needs.changes.result != 'success' || needs.changes.outputs.run == 'true' }}
